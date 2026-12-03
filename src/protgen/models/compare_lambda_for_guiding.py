@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
     target_family = 1
     num_sequences = 100
-    guidance_levels = [0.0, 0.5, 1.0, 2.0, 4.0]
+    guidance_levels = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
 
     token_to_index = {
             token: index for index, token in enumerate(total_tokens)

@@ -13,7 +13,7 @@ RESULTS_DIR = ROOT / "results"
 class GRU(nn.Module):
 
     def __init__(self, vocab_size=23, embed_dim=8, hidden_size= 64, hidden_layer=1):
-        super(GRU, self).__init__()
+        super().__init__()
         self.embed = nn.Embedding(vocab_size, embed_dim)
         self.GRU = torch.nn.GRU(embed_dim, hidden_size=hidden_size, num_layers=hidden_layer, batch_first=True)
         self.output = nn.Linear(hidden_size, vocab_size)
