@@ -29,15 +29,15 @@ class GRU_dropout(nn.Module):
         probs = self.activation_output(logits)
         return probs
 
-def train_gru_dropout( model, train_loader, optimizer, criterion, device):
+def train_gru_dropout(model, train_loader, optimizer, criterion, device, label_dropout_prob=0.15):
     model.train()
     total_loss = 0
-    for x, x_shifted, family_label, _ in train_loader: # x is input and x_shifted  target get also family for protein
+    for x, x_shifted, family_label, _ in train_loader: # x is input and x_shifted target get also family for protein
         x = x.to(device)
         x_shifted = x_shifted.to(device)
         family_label = family_label.to(device)
         optimizer.zero_grad()
-        mask = torch.rand(family_label.shape) < 0.15
+        mask = torch.rand(family_label.shape) < label_dropout_prob
         mask = mask.to(device)
         family_label = torch.where(mask, 3, family_label) #3 becasue the null family is 3
         log_probs = model(x, family_label) #masked family
@@ -75,6 +75,7 @@ if __name__ == "__main__":
     print(f"Training batches per epoch: {len(train_loader):,}")
     device = torch.device("cpu")
     n_epochs = 20
+    p_uncond = 0.15
     model = GRU_dropout(
         hidden_size=128,
             hidden_layer=2
@@ -91,7 +92,7 @@ if __name__ == "__main__":
     best_val_loss = float("inf")
     best_path = RESULTS_DIR / f"gru_dropout_lr{1e-3}_h{128}_l{2}.pt"
     for epoch in range(n_epochs):
-        loss = train_gru_dropout(model, train_loader, optimizer, criterion, device)
+        loss = train_gru_dropout(model, train_loader, optimizer, criterion, device, p_uncond)
         loss_val = evaluate_gru_dropout(model, val_loader, criterion, device)
         print(
             f"learning rate: {1e-3}, hidden size: {128}, layers: {2}, "
