@@ -21,7 +21,7 @@ checkpoint = torch.load(
 
 model.load_state_dict(checkpoint)
 model.eval()
-proteins = sample_gru(model, num_sequences=20) #get 20 protein
+proteins = sample_gru(model, num_sequences=256) #get 256 protein
 print("generated proteins:", len(proteins))
 print("protein lengths:", [len(p) for p in proteins]) #see lenght each protein
 OUTPUT_PATH = ROOT / "results" / "sequences" / "gru_unguided_samples.csv" #save in cvs

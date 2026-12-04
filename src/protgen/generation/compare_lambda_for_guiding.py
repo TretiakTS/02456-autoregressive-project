@@ -10,7 +10,7 @@ from protgen.models.gru import GRU
 from protgen.models.gru_family_classifier import GRUClassifier
 from protgen.models.sampling import BOS, PAD
 
-if __name__ == "__main__":
+def generate(guidance_levels, output_path, num_sequences=100):
 
     ROOT = Path(__file__).resolve().parents[3]
     RESULTS_DIR = ROOT / "results"
@@ -23,8 +23,6 @@ if __name__ == "__main__":
     family_classifier.eval()
 
     target_family = 1
-    num_sequences = 100
-    guidance_levels = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
 
     token_to_index = {
             token: index for index, token in enumerate(total_tokens)
@@ -66,15 +64,22 @@ if __name__ == "__main__":
 
         print(f"Finished guidance_level={guidance_level}", flush=True)
     results = pd.DataFrame(rows)
-    output_dir = RESULTS_DIR / "compare_lambda_for_guiding"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    results.to_csv(output_dir / f"{FAMILIES[target_family]}_samples.csv", index=False)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    results.to_csv(output_path, index=False)
 
     summary = results.groupby("guidance_level", as_index=False).agg(
         num_sequences=("target_hit", "size"),
         target_family_rate=("target_hit", "mean"),
         mean_target_family_probability=("target_family_probability", "mean"),
     )
-    summary.to_csv(output_dir / f"{FAMILIES[target_family]}_summary.csv", index=False)
+    summary_path = output_path.with_name(output_path.stem + "_summary.csv")
+    summary.to_csv(summary_path, index=False)
 
     print(summary.to_string(index=False))
+
+
+if __name__ == "__main__":
+    results_dir = Path(__file__).resolve().parents[3] / "results" / "compare_lambda_for_guiding"
+    guidance_levels = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+    target_family = 1
+    generate(guidance_levels, results_dir / f"{FAMILIES[target_family]}_samples.csv")

@@ -228,6 +228,8 @@ results/*
 !results/sequences/
 results/sequences/*
 !results/sequences/*.csv
+results/sequences/gru_cfg_samples.csv
+results/sequences/gru_guided_lambda7_samples_summary.csv
 
 # Job logs, but hpc/logs/ itself is kept: LSF opens a job's .out/.err before the script runs, so a
 # missing directory fails the job rather than being created by it, and it has to survive a clone.
